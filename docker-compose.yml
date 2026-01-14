@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: muchtodo-mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+
+  backend:
+    build: .
+    container_name: muchtodo-api
+    depends_on:
+      - mongo
+    restart: always
+    environment:
+      DB_HOST: mongo
+      DB_PORT: 27017
+      DB_USER: admin
+      DB_PASSWORD: password
+      DB_NAME: muchtodo
+      APP_PORT: 3000
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo-data:
